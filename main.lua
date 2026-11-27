@@ -70,14 +70,37 @@ local function hide_anchor_icon()
     end
 end
 
+-- SPOSTATO SOPRA: stop_autoscroll deve essere dichiarata prima di show_anchor_icon 
+-- affinché il click del mouse riesca a "vederla" e chiamarla correttamente.
+local function stop_autoscroll()
+    enabled = false
+    if timer_id ~= nil then
+        GLib.source_remove(timer_id)
+        timer_id = nil
+    end
+    pointer = nil
+    hide_anchor_icon()
+    print("[XournalAutoScroll] OFF")
+end
+
 local function show_anchor_icon(x, y)
     hide_anchor_icon()
 
-    -- Popup window
+    -- 1. window creation, for the icon
     icon_window = Gtk.Window.new(Gtk.WindowType.POPUP)
     icon_window:set_accept_focus(false) -- avoid grabbing focus by the icon window
 
-    -- Get a transparent background
+    -- lgi events
+    icon_window:add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+    icon_window.on_button_press_event = function(widget, event)
+        if event.button == 1 or event.button == 2 or event.button == 3 then -- 1 corresponds to left,middle,right mouse button
+            stop_autoscroll()
+            return true
+        end
+        return false
+    end
+
+    -- transparent background
     local screen = icon_window:get_screen()
     local visual = screen:get_rgba_visual()
     if visual then
@@ -103,17 +126,6 @@ local function show_anchor_icon(x, y)
     icon_window:move(x - offset_x, y - offset_y)
 
     icon_window:show_all()
-end
-
-local function stop_autoscroll()
-    enabled = false
-    if timer_id ~= nil then
-        GLib.source_remove(timer_id)
-        timer_id = nil
-    end
-    pointer = nil
-    hide_anchor_icon()
-    print("[XournalAutoScroll] OFF")
 end
 
 local function tick()
@@ -203,26 +215,10 @@ function toggleAutoScroll()
 end
 
 -- initializing the function
-
 function initUi()
-
     app.registerUi({
         menu = "Toggle AutoScroll",
         callback = "toggleAutoScroll",
         accelerator = "g"            -- edit the shortcut here
     })
-    
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
