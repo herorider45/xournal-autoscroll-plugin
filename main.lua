@@ -18,7 +18,7 @@ local SPEED_GAIN = 20.0      -- scroll px/s per pointer px beyond deadzone
 local MAX_SPEED = 20000      -- maximum scroll speed, in px/s
 
 -- path with flatpak version of xournal++:
-local ICON_PATH = "/home/tony/.var/app/com.github.xournalpp.xournalpp/config/xournalpp/icons/autoscroll-icon.svg"
+local ICON_PATH = "/home/$(USER)/.var/app/com.github.xournalpp.xournalpp/config/xournalpp/icons/autoscroll-icon.svg"
 
 local enabled = false
 local timer_id = nil
